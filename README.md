@@ -28,7 +28,7 @@ and `cargo nextest run --workspace`.
 ## Running
 
 ```bash
-cargo run -p stash -- run --name demo
+cargo run -p stash
 ```
 
 `RUST_LOG` overrides the default log filter (`info,stash=debug,stash_core=debug`).

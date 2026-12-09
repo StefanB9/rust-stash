@@ -1,29 +1,14 @@
 //! Command-line interface.
 
-use clap::{Args, Parser, Subcommand};
+use clap::Parser;
 
-/// stash command-line runner.
+/// stash: a keyboard-first media library for picking pools.
+///
+/// The app arrives with milestone 1; until then the binary only starts and
+/// logs its version.
 #[derive(Debug, Parser)]
 #[command(name = "stash", version, about)]
-pub(crate) struct Cli {
-    #[command(subcommand)]
-    pub(crate) command: Command,
-}
-
-/// Commands.
-#[derive(Debug, Subcommand)]
-pub(crate) enum Command {
-    /// Run once and exit.
-    Run(RunArgs),
-}
-
-/// Options for `run`.
-#[derive(Debug, Args)]
-pub(crate) struct RunArgs {
-    /// Name of the run: ASCII letters, digits, '-' and '_'.
-    #[arg(long, default_value = "default")]
-    pub(crate) name: String,
-}
+pub(crate) struct Cli {}
 
 #[cfg(test)]
 mod tests {
@@ -32,21 +17,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_cli_run_defaults_and_name() -> Result<()> {
-        let Command::Run(args) = Cli::try_parse_from(["stash", "run"])
-            .context("parse")?
-            .command;
-        assert_eq!(args.name, "default");
-        let Command::Run(args) = Cli::try_parse_from(["stash", "run", "--name", "x"])
-            .context("parse")?
-            .command;
-        assert_eq!(args.name, "x");
+    fn test_cli_parses_with_no_arguments() -> Result<()> {
+        Cli::try_parse_from(["stash"]).context("parse")?;
         Ok(())
     }
 
     #[test]
-    fn test_cli_rejects_unknown_commands() {
-        assert!(Cli::try_parse_from(["stash"]).is_err());
-        assert!(Cli::try_parse_from(["stash", "deploy"]).is_err());
+    fn test_cli_rejects_unknown_arguments() {
+        assert!(Cli::try_parse_from(["stash", "run"]).is_err());
+        assert!(Cli::try_parse_from(["stash", "--bogus"]).is_err());
     }
 }
