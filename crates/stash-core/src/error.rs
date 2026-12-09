@@ -52,6 +52,14 @@ pub enum CoreError {
         /// What is wrong with it.
         reason: &'static str,
     },
+    /// A filter query term could not be read.
+    #[error("cannot read filter term {term:?}: {reason}")]
+    InvalidQuery {
+        /// The term.
+        term: String,
+        /// What is wrong with it.
+        reason: &'static str,
+    },
     /// A rating outside 0 to 5.
     #[error("invalid rating {0}: ratings run from 0 to 5")]
     InvalidRating(u8),
@@ -101,6 +109,13 @@ mod tests {
                     reason: "is empty",
                 },
                 "invalid library path \"/x\": is empty",
+            ),
+            (
+                CoreError::InvalidQuery {
+                    term: "rating>=x".to_owned(),
+                    reason: "ratings run from 0 to 5",
+                },
+                "cannot read filter term \"rating>=x\": ratings run from 0 to 5",
             ),
             (
                 CoreError::InvalidRating(9),

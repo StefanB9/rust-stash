@@ -7,18 +7,23 @@
 
 pub mod clock;
 pub mod error;
+pub mod filename;
+pub mod filter;
 pub mod id;
 pub mod item;
 pub mod library;
 pub mod media;
 pub mod person;
+pub mod sort;
 pub mod tag;
 
 pub use clock::{Stopwatch, WallClock, WallInstant};
 pub use error::CoreError;
+pub use filter::{Chip, Filter};
 pub use id::ItemId;
 pub use item::{Item, ItemFile, RelPath};
 pub use library::Library;
 pub use media::{Dimensions, MediaKind, Orientation, Rating, Timestamp};
 pub use person::{Person, PersonId, Roster};
+pub use sort::Sort;
 pub use tag::Tag;
