@@ -8,8 +8,10 @@ use tracing::info;
 
 use crate::host::Host;
 
-/// The checks, as cargo arguments, cheapest first.
-const STEPS: [&[&str]; 4] = [
+/// The checks, as cargo arguments, cheapest first. The Windows type-check
+/// catches code that only breaks the shipped platform when working on
+/// another one; `rust-toolchain.toml` installs the target.
+const STEPS: [&[&str]; 5] = [
     &["fmt", "--all", "--", "--check"],
     &[
         "clippy",
@@ -20,6 +22,13 @@ const STEPS: [&[&str]; 4] = [
         "warnings",
     ],
     &["check", "--workspace", "--all-targets"],
+    &[
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--target",
+        "x86_64-pc-windows-msvc",
+    ],
     &["nextest", "run", "--workspace"],
 ];
 
@@ -72,6 +81,7 @@ mod tests {
                 "cargo fmt --all -- --check",
                 "cargo clippy --workspace --all-targets -- -D warnings",
                 "cargo check --workspace --all-targets",
+                "cargo check --workspace --all-targets --target x86_64-pc-windows-msvc",
                 "cargo nextest run --workspace",
             ]
         );
