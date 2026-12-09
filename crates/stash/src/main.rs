@@ -1,32 +1,18 @@
 //! stash entry point.
 
 mod cli;
-mod clock;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use stash_core::{Name, Stopwatch};
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
-use crate::{
-    cli::{Cli, Command},
-    clock::SystemClock,
-};
+use crate::cli::Cli;
 
 fn main() -> Result<()> {
-    let cli = Cli::parse();
+    let _cli = Cli::parse();
     init_tracing().context("failed to initialise tracing")?;
     info!(version = env!("CARGO_PKG_VERSION"), "stash starting");
-    match cli.command {
-        Command::Run(args) => {
-            let clock = SystemClock::new();
-            let stopwatch = Stopwatch::start(&clock);
-            let name = Name::new(&args.name).context("invalid --name")?;
-            info!(%name, "run started");
-            info!(wall_ms = stopwatch.elapsed().as_millis(), "run finished");
-        }
-    }
     Ok(())
 }
 

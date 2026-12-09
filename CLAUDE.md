@@ -15,14 +15,18 @@ rust-stash/                            (workspace root)
     │       ├── lib.rs                 Module declarations + re-exports
     │       ├── error.rs               CoreError (thiserror)
     │       ├── clock.rs               WallClock trait, WallInstant, Stopwatch
-    │       └── name.rs                Name: a validated newtype (the pattern for domain types)
+    │       ├── id.rs                  ItemId: content hash of the file
+    │       ├── tag.rs                 Tag (validated newtype, the pattern for domain types), autocomplete
+    │       ├── person.rs              Person, PersonId, Roster: names and aliases
+    │       ├── media.rs               MediaKind, Dimensions, Orientation, Rating, Timestamp
+    │       ├── item.rs                Item, ItemFile, RelPath
+    │       └── library.rs             Library: every item and person, consistent edits
     ├── xtask/                         (binary — project tooling: `cargo xtask check`;
     │                                  host.rs: processes behind a trait)
     └── stash/                         (binary — CLI runner, tracing setup)
         └── src/
             ├── main.rs                Entry point
-            ├── cli.rs                 clap argument definitions
-            └── clock.rs               SystemClock: the real WallClock
+            └── cli.rs                 clap argument definitions
 ```
 
 **Determinism:** the core never reads real time or global randomness. Time comes from
@@ -55,7 +59,7 @@ cargo nextest run -p stash-core               # Core-only tests
 cargo clippy --workspace --all-targets        # Zero warnings required (includes tests)
 cargo check --workspace --all-targets         # Type-check everything including tests
 cargo fmt --all -- --check                    # Format check
-cargo run -p stash -- run --name demo         # Run the CLI
+cargo run -p stash                            # Run the app
 ```
 
 **Always use `cargo nextest run` instead of `cargo test`.** Nextest is the project's test runner.
