@@ -206,6 +206,10 @@ cargo upgrade --incompatible                  # Also major / 0.x-minor upgrades:
 
 Then run the full check (fmt, clippy, check, nextest, as in the Pre-Merge Checklist).
 
+**Exception: GPUI.** `gpui` and `gpui_platform` are git dependencies on
+`zed-industries/gpui`, pinned to a `rev`, which `cargo upgrade` does not touch. Upgrade them
+by hand, on the same branch, to the rev that Zed's own `Cargo.toml` pins at the time.
+
 ## Tracing & Observability
 
 - **`#[instrument]`** on all public `async fn`. Use `skip(self)` or `skip_all` with explicit `fields(...)`.
