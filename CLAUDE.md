@@ -24,6 +24,16 @@ rust-stash/                            (workspace root)
     │       ├── filter/                Filter + Chip (mod.rs), query language (query.rs)
     │       ├── sort.rs                Sort, seeded shuffle (mix64), arrange
     │       └── filename.rs            Guessing people and tags from junk file names
+    ├── stash-media/                   (library — the library on disk: all file I/O)
+    │   ├── src/
+    │   │   ├── fs/                    Fs trait, RealFs (mod.rs); MemFs for tests (mem.rs,
+    │   │   │                          `test-support` feature for other crates)
+    │   │   ├── layout.rs              Paths inside the library folder, imported file names
+    │   │   ├── store.rs               Store: load/save .stash/library.json atomically
+    │   │   ├── probe/                 Facts (mod.rs); stills and GIFs (picture.rs); our own
+    │   │   │                          MP4 (mp4.rs) and WebM (webm.rs) container readers
+    │   │   └── import.rs              import_file (hash, dedup, probe, guess, move), relocate
+    │   └── tests/                     RealFs against a temp dir; fixtures/: tiny MP4 and WebM
     ├── xtask/                         (binary — project tooling: `cargo xtask check`;
     │                                  host.rs: processes behind a trait)
     └── stash/                         (binary — CLI runner, tracing setup)

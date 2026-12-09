@@ -1,0 +1,23 @@
+[package]
+name = "stash-media"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+blake3 = { workspace = true }
+image = { workspace = true }
+serde_json = { workspace = true }
+stash-core = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
+
+[features]
+# Exposes `fs::mem::MemFs`, the in-memory file system, to other crates' tests.
+test-support = []

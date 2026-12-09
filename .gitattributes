@@ -8,3 +8,10 @@
 *.sh text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+# Media test fixtures are binary: never touch their bytes
+*.mp4 binary
+*.webm binary
+*.gif binary
+*.jpg binary
+*.png binary
