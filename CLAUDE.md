@@ -20,7 +20,10 @@ rust-stash/                            (workspace root)
     │       ├── person.rs              Person, PersonId, Roster: names and aliases
     │       ├── media.rs               MediaKind, Dimensions, Orientation, Rating, Timestamp
     │       ├── item.rs                Item, ItemFile, RelPath
-    │       └── library.rs             Library: every item and person, consistent edits
+    │       ├── library.rs             Library: every item and person, consistent edits
+    │       ├── filter/                Filter + Chip (mod.rs), query language (query.rs)
+    │       ├── sort.rs                Sort, seeded shuffle (mix64), arrange
+    │       └── filename.rs            Guessing people and tags from junk file names
     ├── xtask/                         (binary — project tooling: `cargo xtask check`;
     │                                  host.rs: processes behind a trait)
     └── stash/                         (binary — CLI runner, tracing setup)

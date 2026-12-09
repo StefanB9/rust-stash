@@ -9,9 +9,9 @@ use crate::CoreError;
 
 /// A free-form tag: lowercase, single spaces, 1 to [`Tag::MAX_LEN`] bytes.
 ///
-/// "  Big   Tits " and "big tits" are the same tag. Commas and `#` are
+/// "  Big   Tits " and "big tits" are the same tag. Commas, `#` and `"` are
 /// rejected because the tag entry splits on commas and the filter bar marks
-/// tags with `#`.
+/// tags with `#` and groups words with quotes.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Tag(String);
 
@@ -27,9 +27,9 @@ impl Tag {
         };
         if input
             .chars()
-            .any(|c| c == ',' || c == '#' || (c.is_control() && !c.is_whitespace()))
+            .any(|c| matches!(c, ',' | '#' | '"') || (c.is_control() && !c.is_whitespace()))
         {
-            return Err(reject("may not hold commas, '#' or control characters").into());
+            return Err(reject("may not hold commas, '#', '\"' or control characters").into());
         }
         let mut normal = String::with_capacity(input.len());
         for word in input.split_whitespace() {
@@ -137,10 +137,10 @@ mod tests {
             reason(&"a".repeat(Tag::MAX_LEN + 1)),
             Some("is longer than 48 bytes")
         );
-        for bad in ["a,b", "#a", "a\u{7}b"] {
+        for bad in ["a,b", "#a", "a\u{7}b", "a\"b"] {
             assert_eq!(
                 reason(bad),
-                Some("may not hold commas, '#' or control characters"),
+                Some("may not hold commas, '#', '\"' or control characters"),
                 "{bad}"
             );
         }
