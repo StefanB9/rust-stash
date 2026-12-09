@@ -22,8 +22,9 @@ cargo xtask check
 ```
 
 runs, in order and stopping at the first failure: `cargo fmt --all -- --check`,
-`cargo clippy --workspace --all-targets -- -D warnings`, `cargo check --workspace --all-targets`
-and `cargo nextest run --workspace`.
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo check --workspace --all-targets`,
+the same check for `--target x86_64-pc-windows-msvc` (the shipped platform; `rust-toolchain.toml`
+installs the target) and `cargo nextest run --workspace`.
 
 ## Running
 

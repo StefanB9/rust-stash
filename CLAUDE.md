@@ -66,7 +66,7 @@ Do not silently make architectural decisions. If the implementation plan documen
 ## Quick Reference
 
 ```bash
-cargo xtask check                             # fmt, clippy, check, nextest: the pre-merge checks
+cargo xtask check                             # fmt, clippy, check (host + Windows), nextest: pre-merge checks
 cargo nextest run --workspace                 # All workspace tests (use nextest, not cargo test)
 cargo nextest run -p stash-core               # Core-only tests
 cargo clippy --workspace --all-targets        # Zero warnings required (includes tests)
@@ -331,6 +331,7 @@ Run locally before every merge — there is no CI to catch failures:
 - [ ] `cargo clippy --workspace --all-targets` — zero warnings
 - [ ] `cargo nextest run --workspace` — all tests pass
 - [ ] `cargo check --workspace --all-targets` — all targets type-check
+- [ ] `cargo check --workspace --all-targets --target x86_64-pc-windows-msvc` — Windows type-checks
 - [ ] Tests written first (TDD evidence in commit history)
 - [ ] No `.unwrap()`, `.expect()`, `panic!()`, `todo!()`
 - [ ] Error paths have `.context()`

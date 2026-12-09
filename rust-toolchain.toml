@@ -1,3 +1,5 @@
 [toolchain]
 channel = "nightly"
 components = ["clippy", "rustfmt", "rust-src"]
+# The app ships for Windows; `cargo xtask check` type-checks it from any host.
+targets = ["x86_64-pc-windows-msvc"]
