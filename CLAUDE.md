@@ -17,6 +17,8 @@ rust-stash/                            (workspace root)
     │       ├── clock.rs               WallClock trait, WallInstant, Stopwatch
     │       ├── id.rs                  ItemId: content hash of the file
     │       ├── tag.rs                 Tag (validated newtype, the pattern for domain types), autocomplete
+    │       ├── keymap/                Keymap: the one key table for dispatch and help (mod.rs);
+    │       │                          Action, Scope, Group (action.rs); Chord, Key, Mods (chord.rs)
     │       ├── person.rs              Person, PersonId, Roster: names and aliases
     │       ├── media.rs               MediaKind, Dimensions, Orientation, Rating, Timestamp
     │       ├── item.rs                Item, ItemFile, RelPath
@@ -36,10 +38,16 @@ rust-stash/                            (workspace root)
     │   └── tests/                     RealFs against a temp dir; fixtures/: tiny MP4 and WebM
     ├── xtask/                         (binary — project tooling: `cargo xtask check`;
     │                                  host.rs: processes behind a trait)
-    └── stash/                         (binary — CLI runner, tracing setup)
+    └── stash/                         (binary — the GPUI app)
         └── src/
-            ├── main.rs                Entry point
-            └── cli.rs                 clap argument definitions
+            ├── main.rs                Entry point, tracing setup, shuffle seed from the clock
+            ├── cli.rs                 clap argument definitions
+            ├── config.rs              App settings (%APPDATA%\stash\config.json): the library folder
+            ├── layout.rs              Justified grid rows and up/down neighbours (pure geometry)
+            ├── browser.rs             Browser: order, selection, grid/viewer, sort, row height
+            ├── recency.rs             LRU bookkeeping for the image caches
+            └── ui/                    GPUI views only: window.rs (state, keys), grid, viewer,
+                                       help overlay, status bar, LRU image cache, theme
 ```
 
 **Determinism:** the core never reads real time or global randomness. Time comes from
