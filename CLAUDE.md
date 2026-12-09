@@ -36,7 +36,7 @@ rust-stash/                            (workspace root)
     │   │   │                          MP4 (mp4.rs) and WebM (webm.rs) container readers
     │   │   └── import.rs              import_file (hash, dedup, probe, guess, move), relocate
     │   └── tests/                     RealFs against a temp dir; fixtures/: tiny MP4 and WebM
-    ├── xtask/                         (binary — project tooling: `cargo xtask check`;
+    ├── xtask/                         (binary — project tooling: `cargo xtask check`, `demo`;
     │                                  host.rs: processes behind a trait)
     └── stash/                         (binary — the GPUI app)
         └── src/
@@ -81,6 +81,7 @@ cargo clippy --workspace --all-targets        # Zero warnings required (includes
 cargo check --workspace --all-targets         # Type-check everything including tests
 cargo fmt --all -- --check                    # Format check
 cargo run -p stash                            # Run the app
+cargo xtask demo <folder>                     # Fill a library with generated samples to try the app
 ```
 
 **Always use `cargo nextest run` instead of `cargo test`.** Nextest is the project's test runner.

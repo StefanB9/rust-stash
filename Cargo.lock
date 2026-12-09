@@ -5909,6 +5909,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "image",
+ "stash-core",
+ "stash-media",
  "tracing",
  "tracing-subscriber",
 ]
