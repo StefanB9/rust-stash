@@ -6,8 +6,18 @@ edition.workspace = true
 [dependencies]
 anyhow = { workspace = true }
 clap = { workspace = true }
+gpui = { workspace = true }
+gpui_platform = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+stash-core = { workspace = true }
+stash-media = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+stash-media = { workspace = true, features = ["test-support"] }
 
 [lints]
 workspace = true

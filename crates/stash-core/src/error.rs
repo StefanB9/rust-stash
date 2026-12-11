@@ -63,6 +63,22 @@ pub enum CoreError {
     /// A rating outside 0 to 5.
     #[error("invalid rating {0}: ratings run from 0 to 5")]
     InvalidRating(u8),
+    /// Text is not a key chord such as `Ctrl+Shift+C`.
+    #[error("invalid key {input:?}: {reason}")]
+    InvalidKey {
+        /// The rejected text.
+        input: String,
+        /// What is wrong with it.
+        reason: &'static str,
+    },
+    /// A key map binds one chord to two actions in the same place.
+    #[error("{chord} is bound twice in the {scope}")]
+    DuplicateBinding {
+        /// The chord, as the help overlay shows it.
+        chord: String,
+        /// Where it is bound twice.
+        scope: &'static str,
+    },
 }
 
 #[cfg(test)]
@@ -120,6 +136,20 @@ mod tests {
             (
                 CoreError::InvalidRating(9),
                 "invalid rating 9: ratings run from 0 to 5",
+            ),
+            (
+                CoreError::InvalidKey {
+                    input: "Ctrl+Banana".to_owned(),
+                    reason: "unknown key",
+                },
+                "invalid key \"Ctrl+Banana\": unknown key",
+            ),
+            (
+                CoreError::DuplicateBinding {
+                    chord: "Ctrl+L".to_owned(),
+                    scope: "grid",
+                },
+                "Ctrl+L is bound twice in the grid",
             ),
         ];
         for (error, expected) in cases {

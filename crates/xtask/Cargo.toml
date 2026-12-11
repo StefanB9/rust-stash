@@ -7,8 +7,14 @@ publish = false
 [dependencies]
 anyhow = { workspace = true }
 clap = { workspace = true }
+image = { workspace = true }
+stash-core = { workspace = true }
+stash-media = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+stash-media = { workspace = true, features = ["test-support"] }
 
 [lints]
 workspace = true
