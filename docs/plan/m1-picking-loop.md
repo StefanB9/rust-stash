@@ -69,9 +69,10 @@ Each new dependency gets its justification in the commit that adds it.
 4. **xtask:** the Windows type-check step.
 5. **App shell:** GPUI window, library picker, grid with thumbnails, viewer, key map, help
    overlay. **First screenshot round with you.**
-6. **App labelling and filtering:** filter bar + chips, people and tag entry, rating, unfiled.
-7. **App copy and import:** clipboard (file, image, path), copy-and-next, drag-and-drop and
-   dialog import, duplicate prompt. **Second screenshot round, end-to-end test on Windows.**
+6. **App copy** (moved ahead of labelling on 2026-12-13, so the clipboard is tested on
+   Windows early): file, picture and path copy, copy-and-next.
+7. **App labelling and filtering:** filter bar + chips, people and tag entry, rating, unfiled.
+8. **App import:** drag-and-drop and dialog import, duplicate prompt. **Second screenshot round, end-to-end test on Windows.**
 
 Tests follow `CLAUDE.md`: test first, property tests for the parsers, filter evaluation and
 sorting (1000 cases), fakes for files, clock and clipboard.
