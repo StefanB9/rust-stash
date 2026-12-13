@@ -178,9 +178,13 @@ fn png(index: usize, side: u32) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// A bar sweeping across, so hovering visibly plays it.
+/// A bar sweeping across, so hovering visibly plays it. It moves in 50
+/// small steps a second, so choppy playback in the app is the app's fault,
+/// not the sample's.
 fn gif(index: usize, side: u32) -> Result<Vec<u8>> {
-    const FRAMES: u32 = 12;
+    const FRAMES: u32 = 50;
+    /// The bar is a twelfth of the width, wide enough to see at any size.
+    const BAR: u32 = 12;
     let (width, height) = ((side * 4 / 9).max(FRAMES), (side / 3).max(1));
     let base = hue_of(index);
     let mut bytes = Vec::new();
@@ -192,7 +196,7 @@ fn gif(index: usize, side: u32) -> Result<Vec<u8>> {
         for frame in 0..FRAMES {
             let bar = frame * width / FRAMES;
             let image = RgbaImage::from_fn(width, height, |x, _| {
-                if x >= bar && x < bar + width / FRAMES {
+                if x >= bar && x < bar + width / BAR {
                     Rgba([255, 255, 255, 255])
                 } else {
                     hue(base, 160)
@@ -203,7 +207,7 @@ fn gif(index: usize, side: u32) -> Result<Vec<u8>> {
                     image,
                     0,
                     0,
-                    Delay::from_numer_denom_ms(80, 1),
+                    Delay::from_numer_denom_ms(20, 1),
                 ))
                 .context("cannot encode a GIF frame")?;
         }
@@ -227,6 +231,24 @@ mod tests {
     fn test_samples_scale_to_the_side() {
         assert_eq!(shape(0, FULL_SIDE), (800, 600));
         assert_eq!(shape(0, 90), (80, 60));
+    }
+
+    #[test]
+    fn test_gif_sweeps_in_small_quick_steps() -> Result<()> {
+        use image::{AnimationDecoder, codecs::gif::GifDecoder};
+
+        let bytes = gif(6, FULL_SIDE)?;
+        let frames = GifDecoder::new(Cursor::new(bytes))
+            .context("read the GIF")?
+            .into_frames()
+            .collect_frames()
+            .context("decode the GIF")?;
+        // 50 steps a second looks like motion; 12 looked like a slideshow.
+        assert!(frames.len() >= 48, "{} frames", frames.len());
+        for frame in &frames {
+            assert_eq!(frame.delay(), Delay::from_numer_denom_ms(20, 1));
+        }
+        Ok(())
     }
 
     #[test]
