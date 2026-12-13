@@ -94,22 +94,29 @@ impl StashWindow {
         let file = item.file();
         match file.kind {
             MediaKind::Still | MediaKind::Gif => {
-                // A GIF plays while the pointer is over it; otherwise its
-                // still thumbnail stands in.
-                let path = if file.kind == MediaKind::Gif && self.hovered == Some(index) {
-                    layout::on_disk(root, &file.path)
-                } else {
-                    layout::thumbnail_path(root, item.id())
-                };
                 let id = item.id();
+                let thumbnail = img(layout::thumbnail_path(root, id))
+                    .size_full()
+                    .object_fit(ObjectFit::Cover)
+                    .with_fallback(move || placeholder(&id.short(), None));
+                // A hovered GIF plays on top of its thumbnail, which stays
+                // underneath so nothing blinks while the GIF loads. GPUI keeps
+                // an image's current frame under its element id: without one
+                // it never leaves the first frame.
+                let playing =
+                    (file.kind == MediaKind::Gif && self.hovered == Some(index)).then(|| {
+                        div().absolute().inset_0().child(
+                            img(layout::on_disk(root, &file.path))
+                                .size_full()
+                                .object_fit(ObjectFit::Cover)
+                                .id(("gif", index)),
+                        )
+                    });
                 div()
                     .size_full()
-                    .child(
-                        img(path)
-                            .size_full()
-                            .object_fit(ObjectFit::Cover)
-                            .with_fallback(move || placeholder(&id.short(), None)),
-                    )
+                    .relative()
+                    .child(thumbnail)
+                    .children(playing)
                     .when(file.kind == MediaKind::Gif, |tile| tile.child(badge("GIF")))
                     .into_any_element()
             }
