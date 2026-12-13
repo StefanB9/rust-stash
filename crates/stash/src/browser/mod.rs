@@ -7,7 +7,7 @@ use stash_core::{
     sort::{arrange, mix64},
 };
 
-use crate::layout::Grid;
+use crate::{copy::CopyAs, layout::Grid};
 
 /// The thumbnail row heights `Ctrl+=` and `Ctrl+-` step through, in pixels.
 const ROW_HEIGHTS: [f32; 7] = [100.0, 140.0, 180.0, 240.0, 320.0, 420.0, 560.0];
@@ -37,6 +37,16 @@ pub enum Outcome {
     Resized,
     /// The app should ask for a library folder.
     ChooseLibrary,
+    /// The app should put `item` on the clipboard; `moved` says the
+    /// selection went on to the next item afterwards.
+    Copy {
+        /// The item to copy, chosen before any move.
+        item: ItemId,
+        /// What of it to copy.
+        how: CopyAs,
+        /// Whether the selection moved on.
+        moved: bool,
+    },
 }
 
 /// The browsing state of one window.
@@ -198,6 +208,10 @@ impl Browser {
                 Outcome::Reordered
             }
             Action::ChooseLibrary => Outcome::ChooseLibrary,
+            Action::CopyFile => self.copy(CopyAs::File, false),
+            Action::CopyPicture => self.copy(CopyAs::Picture, false),
+            Action::CopyPath => self.copy(CopyAs::Path, false),
+            Action::CopyNext => self.copy(CopyAs::File, true),
         }
     }
 
@@ -208,6 +222,15 @@ impl Browser {
         }
         self.cursor = index;
         Outcome::Moved
+    }
+
+    /// Copies the selection, then moves on if `next` and there is a next.
+    fn copy(&mut self, how: CopyAs, next: bool) -> Outcome {
+        let Some(item) = self.selected() else {
+            return Outcome::Unchanged;
+        };
+        let moved = next && self.move_to(self.cursor + 1) == Outcome::Moved;
+        Outcome::Copy { item, how, moved }
     }
 
     fn show(&mut self, mode: Mode) -> Outcome {

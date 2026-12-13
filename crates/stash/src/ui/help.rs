@@ -8,7 +8,6 @@ use super::{theme, window::StashWindow};
 impl StashWindow {
     pub(super) fn render_help(&self) -> impl IntoElement {
         let lines = self.keymap.help();
-        let groups = [Group::Move, Group::View, Group::Library];
         div()
             .absolute()
             .inset_0()
@@ -24,7 +23,7 @@ impl StashWindow {
                     .p(px(24.0))
                     .rounded(px(6.0))
                     .bg(theme::panel())
-                    .children(groups.into_iter().map(|group| {
+                    .children(Group::ALL.into_iter().map(|group| {
                         let rows = lines.iter().filter(|line| line.group == group);
                         div()
                             .flex()

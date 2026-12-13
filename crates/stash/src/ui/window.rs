@@ -6,14 +6,16 @@ use gpui::{
     ClickEvent, Context, Entity, FocusHandle, KeyDownEvent, ListAlignment, ListState,
     PathPromptOptions, Render, SharedString, Window, div, prelude::*, px,
 };
-use stash_core::{Action, Chord, Keymap, Library, keymap::Mods};
+use stash_core::{Action, Chord, ItemId, Keymap, Library, keymap::Mods};
 use stash_media::{RealFs, Store};
 use tracing::{info, warn};
 
 use super::{Launch, image_cache::LruImageCache, theme};
 use crate::{
     browser::{Browser, Mode, Outcome},
+    clipboard::SystemClipboard,
     config::Config,
+    copy::{CopyAs, Job, deliver},
     layout::{Grid, justify},
 };
 
@@ -42,6 +44,11 @@ pub struct StashWindow {
     pub(super) browser: Browser,
     /// The last problem worth showing, such as a library that would not load.
     pub(super) message: Option<SharedString>,
+    /// What the last copy did, shown in the status bar.
+    pub(super) notice: Option<SharedString>,
+    /// Copies started so far; a finished copy older than the newest is
+    /// dropped.
+    copies: u64,
     pub(super) list: ListState,
     pub(super) grid: Grid,
     laid_out: Option<LaidOut>,
@@ -71,6 +78,8 @@ impl StashWindow {
             browser: Browser::new(&library, launch.seed),
             library,
             message: None,
+            notice: None,
+            copies: 0,
             list: ListState::new(0, ListAlignment::Top, px(800.0)),
             grid: Grid::default(),
             laid_out: None,
@@ -95,6 +104,9 @@ impl StashWindow {
 
     /// Loads the library in `folder` and remembers it for next time.
     fn open_library(&mut self, folder: PathBuf) {
+        // A copied file must carry a full path, also when `--library` was
+        // given a relative one.
+        let folder = std::path::absolute(&folder).unwrap_or(folder);
         match Store::new(RealFs, &folder).load() {
             Ok(library) => {
                 info!(folder = %folder.display(), items = library.len(), "library opened");
@@ -145,14 +157,67 @@ impl StashWindow {
         let outcome = self
             .browser
             .apply(action, &self.library, &self.grid, self.page_rows(window));
+        if !matches!(outcome, Outcome::Unchanged | Outcome::Copy { .. }) {
+            self.notice = None;
+        }
         match outcome {
             Outcome::Unchanged => return,
             Outcome::Moved => self.reveal(),
             Outcome::Reordered => self.reordered(),
             Outcome::Resized => self.laid_out = None,
             Outcome::ChooseLibrary => self.choose_library(cx),
+            Outcome::Copy { item, how, moved } => {
+                if moved {
+                    self.reveal();
+                }
+                self.copy(item, how, cx);
+            }
         }
         cx.notify();
+    }
+
+    /// Puts `item` on the clipboard. The file is read and, for a picture,
+    /// decoded off the UI thread; only the newest copy reaches the
+    /// clipboard, so pressing N quickly never pastes an older item.
+    fn copy(&mut self, item: ItemId, how: CopyAs, cx: &mut Context<Self>) {
+        let Some(root) = &self.root else {
+            return;
+        };
+        let job = match Job::new(&self.library, root, item, how) {
+            Ok(job) => job,
+            Err(refusal) => {
+                self.notice = Some(format!("{refusal:#}").into());
+                return;
+            }
+        };
+        self.copies += 1;
+        let ticket = self.copies;
+        self.notice = (how == CopyAs::Picture).then(|| "Copying the picture…".into());
+        let prepared = cx.background_spawn(async move {
+            let payload = job.prepare(&RealFs);
+            (job, payload)
+        });
+        cx.spawn(async move |this, cx| {
+            let (job, payload) = prepared.await;
+            let updated = this.update(cx, |this, cx| {
+                if ticket != this.copies {
+                    return;
+                }
+                let notice = match payload.and_then(|p| deliver(&mut SystemClipboard, &p)) {
+                    Ok(()) => job.done(),
+                    Err(failure) => {
+                        warn!(error = %format!("{failure:#}"), "cannot copy");
+                        format!("Cannot copy: {failure:#}")
+                    }
+                };
+                this.notice = Some(notice.into());
+                cx.notify();
+            });
+            if let Err(failure) = updated {
+                warn!(error = %failure, "the window closed during a copy");
+            }
+        })
+        .detach();
     }
 
     /// How many grid rows fit on screen, for Page Up and Page Down.

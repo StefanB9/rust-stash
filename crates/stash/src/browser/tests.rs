@@ -306,3 +306,73 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn test_browser_copy_keys_copy_the_selection_without_moving() -> Result<()> {
+    let library = library(3)?;
+    let mut browser = Browser::new(&library, 7);
+    act(&mut browser, &library, Action::Right);
+    for (action, how) in [
+        (Action::CopyFile, CopyAs::File),
+        (Action::CopyPicture, CopyAs::Picture),
+        (Action::CopyPath, CopyAs::Path),
+    ] {
+        assert_eq!(
+            act(&mut browser, &library, action),
+            Outcome::Copy {
+                item: id(2),
+                how,
+                moved: false
+            }
+        );
+        assert_eq!(browser.selected(), Some(id(2)));
+    }
+    Ok(())
+}
+
+#[test]
+fn test_browser_copy_next_copies_then_moves_on() -> Result<()> {
+    let library = library(3)?;
+    let mut browser = Browser::new(&library, 7);
+    assert_eq!(
+        act(&mut browser, &library, Action::CopyNext),
+        Outcome::Copy {
+            item: id(3),
+            how: CopyAs::File,
+            moved: true
+        }
+    );
+    assert_eq!(browser.selected(), Some(id(2)));
+    Ok(())
+}
+
+#[test]
+fn test_browser_copy_next_on_the_last_item_stays() -> Result<()> {
+    let library = library(2)?;
+    let mut browser = Browser::new(&library, 7);
+    act(&mut browser, &library, Action::Last);
+    assert_eq!(
+        act(&mut browser, &library, Action::CopyNext),
+        Outcome::Copy {
+            item: id(1),
+            how: CopyAs::File,
+            moved: false
+        }
+    );
+    assert_eq!(browser.selected(), Some(id(1)));
+    Ok(())
+}
+
+#[test]
+fn test_browser_copy_needs_an_item() {
+    let library = Library::default();
+    let mut browser = Browser::new(&library, 7);
+    for action in [
+        Action::CopyFile,
+        Action::CopyPicture,
+        Action::CopyPath,
+        Action::CopyNext,
+    ] {
+        assert_eq!(act(&mut browser, &library, action), Outcome::Unchanged);
+    }
+}
