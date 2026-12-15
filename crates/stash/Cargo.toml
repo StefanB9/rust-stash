@@ -15,7 +15,11 @@ stash-media = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
+[target.'cfg(windows)'.dependencies]
+clipboard-win = { workspace = true }
+
 [dev-dependencies]
+image = { workspace = true }
 proptest = { workspace = true }
 stash-media = { workspace = true, features = ["test-support"] }
 

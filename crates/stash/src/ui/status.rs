@@ -28,6 +28,9 @@ impl StashWindow {
             .text_sm()
             .text_color(theme::muted())
             .child(div().flex_1().truncate().child(SharedString::from(library)))
+            .when_some(self.notice.clone(), |bar, notice| {
+                bar.child(div().text_color(theme::text()).child(notice))
+            })
             .child(SharedString::from(position))
             .child(SharedString::from(format!(
                 "sort: {}",

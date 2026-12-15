@@ -49,6 +49,10 @@ const STANDARD: &[(Scope, &str, Action)] = &[
     (Scope::Grid, "S", Action::CycleSort),
     (Scope::Grid, "R", Action::Reshuffle),
     (Scope::Grid, "?", Action::Help),
+    (Scope::Grid, "C", Action::CopyFile),
+    (Scope::Grid, "Shift+C", Action::CopyPicture),
+    (Scope::Grid, "Ctrl+Shift+C", Action::CopyPath),
+    (Scope::Grid, "N", Action::CopyNext),
     (Scope::Grid, "Ctrl+L", Action::ChooseLibrary),
     (Scope::Viewer, "Left", Action::Left),
     (Scope::Viewer, "Right", Action::Right),
@@ -58,6 +62,10 @@ const STANDARD: &[(Scope, &str, Action)] = &[
     (Scope::Viewer, "Enter", Action::Back),
     (Scope::Viewer, "Space", Action::Back),
     (Scope::Viewer, "?", Action::Help),
+    (Scope::Viewer, "C", Action::CopyFile),
+    (Scope::Viewer, "Shift+C", Action::CopyPicture),
+    (Scope::Viewer, "Ctrl+Shift+C", Action::CopyPath),
+    (Scope::Viewer, "N", Action::CopyNext),
     (Scope::Help, "Esc", Action::Back),
     (Scope::Help, "?", Action::Help),
 ];
@@ -226,6 +234,25 @@ mod tests {
                 "{action:?} has no key"
             );
         }
+        Ok(())
+    }
+
+    #[test]
+    fn test_keymap_copy_keys_work_in_grid_and_viewer() -> Result<()> {
+        let keymap = Keymap::standard()?;
+        for scope in [Scope::Grid, Scope::Viewer] {
+            assert_eq!(keymap.lookup(scope, chord("C")?), Some(Action::CopyFile));
+            assert_eq!(
+                keymap.lookup(scope, chord("Shift+C")?),
+                Some(Action::CopyPicture)
+            );
+            assert_eq!(
+                keymap.lookup(scope, chord("Ctrl+Shift+C")?),
+                Some(Action::CopyPath)
+            );
+            assert_eq!(keymap.lookup(scope, chord("N")?), Some(Action::CopyNext));
+        }
+        assert_eq!(keymap.lookup(Scope::Help, chord("C")?), None);
         Ok(())
     }
 

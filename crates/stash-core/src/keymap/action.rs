@@ -55,13 +55,21 @@ pub enum Action {
     Reshuffle,
     /// Shows or hides the help overlay.
     Help,
+    /// Copies the selected file, to paste into an upload field or a folder.
+    CopyFile,
+    /// Copies the selected still as a picture.
+    CopyPicture,
+    /// Copies the selected file's full path as text.
+    CopyPath,
+    /// Copies the selected file, then selects the next item.
+    CopyNext,
     /// Opens another library folder.
     ChooseLibrary,
 }
 
 impl Action {
     /// Every action, in help order.
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 20] = [
         Self::Left,
         Self::Right,
         Self::Up,
@@ -77,6 +85,10 @@ impl Action {
         Self::CycleSort,
         Self::Reshuffle,
         Self::Help,
+        Self::CopyFile,
+        Self::CopyPicture,
+        Self::CopyPath,
+        Self::CopyNext,
         Self::ChooseLibrary,
     ];
 
@@ -98,6 +110,10 @@ impl Action {
             Self::CycleSort => "Next sort: newest, rating, resolution, shuffled",
             Self::Reshuffle => "Shuffle again",
             Self::Help => "Show or hide this help",
+            Self::CopyFile => "Copy the file, to paste anywhere",
+            Self::CopyPicture => "Copy the picture (stills only)",
+            Self::CopyPath => "Copy the file's path",
+            Self::CopyNext => "Copy the file, then go to the next",
             Self::ChooseLibrary => "Choose the library folder",
         }
     }
@@ -120,6 +136,7 @@ impl Action {
             | Self::CycleSort
             | Self::Reshuffle
             | Self::Help => Group::View,
+            Self::CopyFile | Self::CopyPicture | Self::CopyPath | Self::CopyNext => Group::Copy,
             Self::ChooseLibrary => Group::Library,
         }
     }
@@ -132,16 +149,22 @@ pub enum Group {
     Move,
     /// What is shown and how.
     View,
+    /// Putting the selected item on the clipboard.
+    Copy,
     /// The library itself.
     Library,
 }
 
 impl Group {
+    /// Every group, in help order.
+    pub const ALL: [Self; 4] = [Self::Move, Self::View, Self::Copy, Self::Library];
+
     /// The section's heading.
     pub const fn label(self) -> &'static str {
         match self {
             Self::Move => "Move",
             Self::View => "View",
+            Self::Copy => "Copy",
             Self::Library => "Library",
         }
     }
@@ -160,8 +183,30 @@ mod tests {
 
     #[test]
     fn test_group_labels_are_not_empty() {
-        for group in [Group::Move, Group::View, Group::Library] {
+        for group in Group::ALL {
             assert_ne!(group.label(), "");
+        }
+    }
+
+    #[test]
+    fn test_group_all_is_in_order_and_covers_every_action() {
+        let mut sorted = Group::ALL;
+        sorted.sort();
+        assert_eq!(sorted, Group::ALL);
+        for action in Action::ALL {
+            assert!(Group::ALL.contains(&action.group()), "{action:?}");
+        }
+    }
+
+    #[test]
+    fn test_copy_actions_are_in_the_copy_group() {
+        for action in [
+            Action::CopyFile,
+            Action::CopyPicture,
+            Action::CopyPath,
+            Action::CopyNext,
+        ] {
+            assert_eq!(action.group(), Group::Copy);
         }
     }
 }

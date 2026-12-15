@@ -34,6 +34,7 @@ rust-stash/                            (workspace root)
     │   │   ├── store.rs               Store: load/save .stash/library.json atomically
     │   │   ├── probe/                 Facts (mod.rs); stills and GIFs (picture.rs); our own
     │   │   │                          MP4 (mp4.rs) and WebM (webm.rs) container readers
+    │   │   ├── paste.rs               A still as a BMP and a PNG for the clipboard
     │   │   └── import.rs              import_file (hash, dedup, probe, guess, move), relocate
     │   └── tests/                     RealFs against a temp dir; fixtures/: tiny MP4 and WebM
     ├── xtask/                         (binary — project tooling: `cargo xtask check`, `demo`;
@@ -44,7 +45,11 @@ rust-stash/                            (workspace root)
             ├── cli.rs                 clap argument definitions
             ├── config.rs              App settings (%APPDATA%\stash\config.json): the library folder
             ├── layout.rs              Justified grid rows and up/down neighbours (pure geometry)
-            ├── browser.rs             Browser: order, selection, grid/viewer, sort, row height
+            ├── browser/               Browser: order, selection, grid/viewer, sort, row height,
+            │                          copy outcomes (mod.rs); its tests (tests.rs)
+            ├── clipboard/             Clipboard trait, SystemClipboard (mod.rs); the Windows
+            │                          clipboard through clipboard-win (windows.rs)
+            ├── copy.rs                CopyAs, Job: what a copy puts on the clipboard
             ├── recency.rs             LRU bookkeeping for the image caches
             └── ui/                    GPUI views only: window.rs (state, keys), grid, viewer,
                                        help overlay, status bar, LRU image cache, theme

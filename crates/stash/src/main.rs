@@ -5,7 +5,9 @@
 
 mod browser;
 mod cli;
+mod clipboard;
 mod config;
+mod copy;
 mod layout;
 mod recency;
 mod ui;

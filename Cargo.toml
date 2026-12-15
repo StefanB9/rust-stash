@@ -34,11 +34,13 @@ missing_panics_doc = "allow"
 [workspace.dependencies]
 anyhow = { version = "1.0.104", default-features = false, features = ["std"] }
 blake3 = { version = "1.8.9", default-features = false, features = ["std", "pure"] }
+# Windows clipboard: file lists (CF_HDROP), which GPUI's clipboard lacks.
+clipboard-win = { version = "5.5.0", default-features = false }
 clap = { version = "4.6.7", default-features = false, features = ["derive", "error-context", "help", "std", "usage"] }
 # GPUI lives in its own repo; pinned to the rev Zed's Cargo.toml pins (see CLAUDE.md).
 gpui = { git = "https://github.com/zed-industries/gpui", rev = "72729192efec27c9f1072f5fba3c272dc38ee2fa", default-features = false }
 gpui_platform = { git = "https://github.com/zed-industries/gpui", rev = "72729192efec27c9f1072f5fba3c272dc38ee2fa", default-features = false }
-image = { version = "0.25.10", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 serde = { version = "1.0.230", default-features = false, features = ["derive", "std"] }
 serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 stash-core = { path = "crates/stash-core" }
